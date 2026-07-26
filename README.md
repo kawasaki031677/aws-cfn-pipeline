@@ -1,34 +1,34 @@
 # aws-cfn-pipeline
 
-このリポジトリは、AWS CloudFormation を使って CodePipeline ベースの CI/CD パイプラインを IaC（Infrastructure as Code）で構築するための日本語ドキュメント付きサンプルです。
+This repository provides sample CloudFormation templates and scripts for building a CodePipeline-based CI/CD pipeline as Infrastructure as Code (IaC) on AWS.
 
-- シングルアカウント構成
-- クロスアカウント構成（別 AWS アカウントへのデプロイ）
-- CodeCommit / CodeBuild / CodePipeline / EventBridge / IAM の基本構成
-- 自動デプロイ用のビルド・デプロイスクリプト（buildspec）
-- デプロイ対象のサンプルアプリケーション IaC（sample-iac）
-
----
-
-## 目次
-
-1. [概要](#概要)
-2. [構成](#構成)
-3. [利用方法](#利用方法)
-4. [リソース](#リソース)
-5. [注意事項](#注意事項)
+- Single-account configuration
+- Cross-account configuration (deploy to a separate AWS account)
+- Basic setup for CodeCommit / CodeBuild / CodePipeline / EventBridge / IAM
+- Build and deploy scripts (buildspec) for automated deployment
+- Sample application IaC for deployment targets (sample-iac)
 
 ---
 
-## 概要
+## Table of Contents
 
-- 本プロジェクトは、AWS 上に継続的デプロイパイプラインを CloudFormation テンプレートで実装するためのベースラインを提供します。
-- CloudFormation を使用して CodePipeline を構築し、ソースコードの変更をトリガーとした自動デプロイを実現します。
-- 実運用導入前にテンプレートをレビューし、IAM ポリシー・権限・条件を自社ルールに適合させる必要があります。
+1. [Overview](#overview)
+2. [Structure](#structure)
+3. [Usage](#usage)
+4. [Resources](#resources)
+5. [Notes](#notes)
 
 ---
 
-## 構成
+## Overview
+
+- This project provides a baseline for implementing a continuous deployment pipeline on AWS using CloudFormation templates.
+- It builds a CodePipeline with CloudFormation and enables automatic deployment triggered by source code changes.
+- Before deploying to production, review the templates and align IAM policies, permissions, and conditions with your organization's rules.
+
+---
+
+## Structure
 
 ```
 aws-pipeline/
@@ -61,39 +61,39 @@ aws-pipeline/
 
 ### pipelines
 
-CodePipeline を作成する CloudFormation テンプレートです。
+CloudFormation templates for creating CodePipeline.
 
 * `single-account`
-  同一アカウント内で動作するパイプラインのサンプル
+  Sample pipeline that operates within the same AWS account.
 
 * `cross-account`
-  別アカウントへデプロイするクロスアカウントパイプラインのサンプル
+  Sample cross-account pipeline that deploys to a separate AWS account.
 
 ### buildspec
 
-CodeBuild で使用するビルド・デプロイスクリプトです。自動デプロイを実現するための設定が含まれています。
+Build and deploy scripts used by CodeBuild. Includes configuration to enable automated deployment.
 
 * `buildspec-build.yml`
-  ビルドフェーズのスクリプト
+  Script for the build phase.
 
 * `buildspec-deploy.yml`
-  デプロイフェーズのスクリプト
+  Script for the deploy phase.
 
 ### sample-iac
 
-デプロイ対象となるサンプルアプリケーションの IaC です。実際のデプロイで使用される CloudFormation テンプレートとパラメータファイルが含まれています。
+IaC for sample applications to be deployed. Contains CloudFormation templates and parameter files used in actual deployments.
 
 * `parameters/`
-  環境別パラメータファイル（dev, prd）
+  Environment-specific parameter files (dev, prd).
 
 * `stacks/`
-  CloudFormation スタックテンプレート（IAM, SNS など）
+  CloudFormation stack templates (IAM, SNS, etc.).
 
 ---
 
-## 利用方法
+## Usage
 
-### 1. シングルアカウントパイプライン
+### 1. Single-Account Pipeline
 
 ```sh
 aws cloudformation deploy \
@@ -103,9 +103,9 @@ aws cloudformation deploy \
   --capabilities CAPABILITY_NAMED_IAM
 ```
 
-### 2. クロスアカウントパイプライン
+### 2. Cross-Account Pipeline
 
-#### a. ソースアカウント
+#### a. Source Account
 
 ```sh
 aws cloudformation deploy \
@@ -114,7 +114,8 @@ aws cloudformation deploy \
   --parameter-overrides EnvironmentName=prd SystemName=source PipelineAccountId=<PIPELINE_ACCOUNT_ID> PipelineAccountSystemName=example \
   --capabilities CAPABILITY_NAMED_IAM
 ```
-#### b. パイプラインアカウント
+
+#### b. Pipeline Account
 
 ```sh
 aws cloudformation deploy \
@@ -126,20 +127,20 @@ aws cloudformation deploy \
 
 ---
 
-## リソース
+## Resources
 
-- CodeCommit リポジトリ
-- CodeBuild プロジェクト
-- CodePipeline ステージ（ソース→ビルド→デプロイ）
-- EventBridge ルール
-- IAM ロールとポリシー
+- CodeCommit repository
+- CodeBuild project
+- CodePipeline stages (Source → Build → Deploy)
+- EventBridge rule
+- IAM roles and policies
 
 ---
 
-## 注意事項
+## Notes
 
-- サンプルのまま本番環境にデプロイしないでください。
-- 既存リソースとの名前衝突、権限の過剰付与を避けるため、テンプレートとパラメータを必ず見直してください。
-- `eventbridge`, `iam`, `s3`, `kms` などの権限は最小権限ポリシーに調整してください。
+- Do not deploy the sample as-is to a production environment.
+- Always review the templates and parameters to avoid name conflicts with existing resources and over-provisioned permissions.
+- Adjust permissions for `eventbridge`, `iam`, `s3`, `kms`, etc. to follow the principle of least privilege.
 
 ---
